@@ -64,10 +64,12 @@ The script checks out the goose tag, builds `documentation/` with
 `npm run build`, asserts the docs root contract, and writes a manifest with the
 checksums.
 
-> The ACP reference page (`docs/gdk/acp/reference.md`) is generated, not
-> committed, and the site build fails without it. The script generates it from
-> the checked-out tag, pinning the version rather than resolving the latest
-> release, so the page always matches the bundle.
+> The ACP reference page (`docs/oi-kit/acp/reference.md`, formerly
+> `docs/gdk/acp/reference.md`) is generated, not committed, and the site build
+> fails without it. The script generates it from the checked-out tag, locating
+> the ACP docs directory in the checkout so it follows upstream renames, and
+> pinning the version rather than resolving the latest release, so the page
+> always matches the bundle.
 
 ## Verifying a bundle
 

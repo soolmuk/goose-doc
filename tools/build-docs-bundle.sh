@@ -105,17 +105,37 @@ COMMIT="$(git -C "$SRC_DIR" rev-parse HEAD)"
 # ---------------------------------------------------------------------------
 # 2) Generate the ACP reference page
 #
-# docs/gdk/acp/index.md links to docs/gdk/acp/reference.md, which is generated
-# and not committed. Without it the build fails on onBrokenLinks: "throw".
+# The ACP index page links to a reference.md that is generated, not committed.
+# Without it the build fails: sidebars.ts lists the page, and Docusaurus
+# validates the sidebar against the docs on disk before onBrokenLinks runs,
+# so a missing page aborts the build with "Invalid sidebar file".
+#
+# The page moved from docs/gdk/acp/ to docs/oi-kit/acp/ in goose v1.63.0, so
+# the directory is detected from the checkout rather than hardcoded. A stale
+# path generates the page where no sidebar entry points, which is exactly the
+# failure this guards against.
+#
 # The upstream helper resolves the version via GitHub's "releases/latest",
 # which can point at a different tag than the one we checked out, so the
 # version is pinned explicitly here.
 # ---------------------------------------------------------------------------
 echo "==> Generating ACP reference for $ACTUAL_TAG"
+ACP_DOC_DIR=""
+for candidate in oi-kit/acp gdk/acp; do
+  if [ -f "$SRC_DIR/documentation/docs/$candidate/index.md" ]; then
+    ACP_DOC_DIR="$SRC_DIR/documentation/docs/$candidate"
+    break
+  fi
+done
+if [ -z "$ACP_DOC_DIR" ]; then
+  echo "Error: no ACP docs directory found under documentation/docs (looked for oi-kit/acp and gdk/acp) at $ACTUAL_TAG" >&2
+  exit 1
+fi
+echo "    ACP docs: $ACP_DOC_DIR"
 node "$SRC_DIR/documentation/scripts/generate-acp-docs.js" \
   "$SRC_DIR/crates/goose/acp-schema.json" \
   "$SRC_DIR/crates/goose/acp-meta.json" \
-  "$SRC_DIR/documentation/docs/gdk/acp/reference.md" \
+  "$ACP_DOC_DIR/reference.md" \
   "$ACTUAL_TAG"
 
 # ---------------------------------------------------------------------------
