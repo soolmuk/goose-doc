@@ -47,8 +47,12 @@ jobs:
           - name: linux-x86_64
             os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
+          # Not a pinned macOS release: GitHub retires old images and the
+          # retired label then fails before the job starts ("the configuration
+          # 'macos-14-arm64-us-default' is not supported"). macos-latest is the
+          # arm64 image, so this is still a native aarch64 build.
           - name: macos-arm64
-            os: macos-14
+            os: macos-latest
             target: aarch64-apple-darwin
           - name: windows-x86_64
             os: windows-latest
