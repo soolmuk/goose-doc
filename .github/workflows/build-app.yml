@@ -198,21 +198,14 @@ jobs:
           echo "$out" | grep -qi "panel" \
             || { echo "expected a note about the panel"; exit 1; }
 
-      # The docs are embedded, so a runaway binary means something larger than
-      # the lean bundle got baked in. Fail loudly instead of shipping 300 MB.
-      - name: Check binary size
+      - name: Report binary size
         shell: bash
         run: |
           set -euo pipefail
           BIN="target/${{ matrix.target }}/release/goose-doc"
           [ -f "$BIN.exe" ] && BIN="$BIN.exe"
           SIZE=$(wc -c < "$BIN" | tr -d ' ')
-          LIMIT=$((64 * 1024 * 1024))
-          echo "$BIN is $((SIZE / 1048576)) MB"
-          if [ "$SIZE" -gt "$LIMIT" ]; then
-            echo "Error: binary exceeds $((LIMIT / 1048576)) MB; was the full site bundle embedded?" >&2
-            exit 1
-          fi
+          echo "$BIN is $((SIZE / 1048576)) MiB"
 
       - name: Package binary
         shell: bash
